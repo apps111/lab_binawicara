@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya PKPBI - Sistem Akustik & Bina Wicara Gamelan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Desain Kontainer Rasio 16:9 untuk Pengalaman Lab Maya Premium */
+        .lab-container {
+            aspect-ratio: 16 / 9;
+            max-height: 85vh;
+        }
+        @media (max-width: 1024px) {
+            .lab-container {
+                aspect-ratio: auto;
+                max-height: none;
+            }
+        }
+        /* Animasi Getar Taktual untuk Emulasi Resonansi Fisik */
+        @keyframes tactile-shake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-3px, 3px) rotate(-1deg); }
+            40% { transform: translate(3px, -2px) rotate(1deg); }
+            60% { transform: translate(-3px, -3px) rotate(-1deg); }
+            80% { transform: translate(3px, 2px) rotate(1deg); }
+        }
+        .animate-tactile-shake {
+            animation: tactile-shake 0.15s infinite;
+        }
+        /* Animasi Getar Lambat untuk Gong */
+        @keyframes tactile-shake-slow {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+            75% { transform: translate(2px, -1px) rotate(0.5deg); }
+        }
+        .animate-tactile-shake-slow {
+            animation: tactile-shake-slow 0.3s infinite;
+        }
+        /* Animasi Ping Lembut */
+        @keyframes gentle-ping {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .animate-gentle-ping {
+            animation: gentle-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-2 lg:p-4 font-sans">
+
+    <!-- KONTAINER UTAMA (Optimasi Layar Lebar 16:9) -->
+    <div class="lab-container w-full max-w-7xl bg-slate-900 rounded-3xl border-2 border-slate-700/80 shadow-2xl overflow-hidden flex flex-col lg:flex-row">
+        
+        <!-- SIDEBAR NAVIGASI -->
+        <aside class="w-full lg:w-64 bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-5 flex flex-col justify-between shrink-0">
+            <div>
+                <!-- Brand Title -->
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2.5 bg-emerald-500 rounded-xl text-white shadow-md shadow-emerald-500/20">
+                        <i data-lucide="smile" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base leading-tight">Lab PKPBI SLB</h1>
+                        <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Bina Wicara & Bunyi</span>
+                    </div>
+                </div>
+
+                <!-- Menu Tabs (Ramah Anak, Ikon Besar) -->
+                <nav class="space-y-2">
+                    <button id="tab-btn-beranda" onclick="switchTab('beranda')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white shadow-lg shadow-emerald-500/10">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        Laman Muka
+                    </button>
+                    <button id="tab-btn-panduan" onclick="switchTab('panduan')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        Cara Bermain
+                    </button>
+                    <button id="tab-btn-eksplorasi" onclick="switchTab('eksplorasi')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all">
+                        <i data-lucide="activity" class="w-5 h-5"></i>
+                        Eksplorasi Suara
+                    </button>
+                    <button id="tab-btn-pembanding" onclick="switchTab('pembanding')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all">
+                        <i data-lucide="scale" class="w-5 h-5"></i>
+                        Bandingkan Suara
+                    </button>
+                    <button id="tab-btn-uji" onclick="switchTab('uji')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all">
+                        <i data-lucide="trophy" class="w-5 h-5"></i>
+                        Kuis Pintar
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Protokol Keamanan & Pendengaran -->
+            <div class="mt-6 pt-4 border-t border-slate-800 hidden lg:block">
+                <div class="flex items-center gap-2 text-xs text-amber-400 font-bold mb-1">
+                    <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                    <span>Ramah Tunarungu</span>
+                </div>
+                <p class="text-[10px] text-slate-400 leading-relaxed">
+                    Visual diperkuat 3x lipat. Suara diuji aman dari lonjakan frekuensi tajam agar nyaman bagi pengguna Alat Bantu Dengar (ABD).
+                </p>
+            </div>
+        </aside>
+
+        <!-- AREA BELAJAR UTAMA -->
+        <div class="flex-1 flex flex-col min-h-0 bg-slate-950 overflow-y-auto">
+            
+            <!-- UPPER BAR -->
+            <div class="border-b border-slate-850 py-3.5 px-6 flex items-center justify-between shrink-0 bg-slate-900/60">
+                <div class="flex items-center gap-2">
+                    <span id="current-stage-title" class="text-sm font-bold text-emerald-400">Laman Muka (Dashboard)</span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="speakText('Ayo kita mulai belajar bersama Penyu, Burung, dan Kelinci!')" class="p-2 text-slate-400 hover:text-slate-100 transition" title="Bantuan Bicara">
+                        <i data-lucide="megaphone" class="w-5 h-5"></i>
+                    </button>
+                    <span class="text-xs bg-slate-800 text-slate-300 px-3 py-1.5 rounded-full font-mono border border-slate-700">Gamelan: <strong id="audio-status" class="text-rose-400">OFF</strong></span>
+                </div>
+            </div>
+
+            <!-- SECTIONS -->
+            <div class="flex-1 p-6 min-h-0">
+                
+                <!-- TAB: BERANDA (Laman Muka) -->
+                <div id="tab-beranda" class="space-y-6 h-full flex flex-col justify-between">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Welcoming & Case Study -->
+                        <div class="lg:col-span-8 bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
+                            <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full">Metode PKPBI Terpadu</span>
+                            <h2 class="text-2xl font-black leading-tight text-white">Lab Maya Bermain Gamelan & Belajar Bicara</h2>
+                            
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                <strong>Halo Sahabat Pintar!</strong> Lab Maya ini dirancang khusus untuk kamu agar dapat belajar mendengar, merasakan getaran, dan mempraktikkan cara berbicara dengan bantuan teman-teman hewan kita:
+                            </p>
+
+                            <!-- Animal Cards Intro -->
+                            <div class="grid grid-cols-3 gap-3 pt-2">
+                                <div class="bg-slate-950 p-3 rounded-xl text-center border border-green-500/30">
+                                    <div class="text-3xl">🐢</div>
+                                    <span class="text-xs font-bold block text-green-400 mt-1">Penyu (Gong)</span>
+                                    <span class="text-[9px] text-slate-500">Suara Berat & Getar Lama</span>
+                                </div>
+                                <div class="bg-slate-950 p-3 rounded-xl text-center border border-blue-500/30">
+                                    <div class="text-3xl">🐦</div>
+                                    <span class="text-xs font-bold block text-blue-400 mt-1">Burung (Bonang)</span>
+                                    <span class="text-[9px] text-slate-500">Suara Sedang & Asyik</span>
+                                </div>
+                                <div class="bg-slate-950 p-3 rounded-xl text-center border border-amber-500/30">
+                                    <div class="text-3xl">🐇</div>
+                                    <span class="text-xs font-bold block text-amber-400 mt-1">Kelinci (Saron)</span>
+                                    <span class="text-[9px] text-slate-500">Suara Tinggi & Cepat</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex flex-wrap gap-3">
+                                <button onclick="activateAudioAndGo('eksplorasi')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 px-8 rounded-xl text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-500/20">
+                                    <i data-lucide="play" class="w-5 h-5"></i>
+                                    Ayo Aktifkan & Mulai!
+                                </button>
+                                <button onclick="switchTab('panduan')" class="bg-slate-800 hover:bg-slate-750 text-slate-100 font-bold py-3.5 px-6 rounded-xl text-sm transition-all">
+                                    Bagaimana Cara Kerjanya?
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vokasi & Terapi -->
+                        <div class="lg:col-span-4 bg-slate-900/40 p-6 rounded-2xl border border-slate-800/80 flex flex-col justify-between">
+                            <div>
+                                <div class="p-3 bg-indigo-500/10 rounded-xl text-indigo-400 w-fit mb-4">
+                                    <i data-lucide="heart" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-base mb-2">Bina Wicara & Komunikasi</h3>
+                                <p class="text-slate-400 text-xs leading-relaxed">
+                                    Latihan ini membantu mengasah ketajaman sisa pendengaran anak tuna rungu melalui stimulasi visual cermin wicara dan getaran osiloskop.
+                                </p>
+                                <div class="mt-4 p-3 bg-slate-900 rounded-lg border border-slate-800 text-[11px] text-slate-400 leading-normal">
+                                    <strong class="text-slate-200 block mb-1">Misi untuk Terapis & Guru SLB:</strong>
+                                    Bimbing anak menirukan posisi mulut di layar saat suara dibunyikan.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: PANDUAN -->
+                <div id="tab-panduan" class="hidden space-y-6">
+                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-emerald-400">
+                            <i data-lucide="help-circle" class="w-5 h-5"></i> Langkah Mudah Belajar di Lab Maya
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-850">
+                                <div class="text-emerald-400 font-bold text-lg mb-2">1. Eksplorasi & Lihat Mulut</div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Buka tab <strong>Eksplorasi Suara</strong>. Klik hewan-hewan lucu. Lihat bagaimana mulut "Cermin Wicara" bergerak menirukan bunyi hewan tersebut dan perhatikan gelombangnya.
+                                </p>
+                            </div>
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-850">
+                                <div class="text-emerald-400 font-bold text-lg mb-2">2. Bandingkan Getaran</div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Masuk ke tab <strong>Bandingkan Suara</strong>. Tekan Skenario A dan B untuk membedakan getaran lambat milik Gong (Penyu) dan getaran cepat milik Saron (Kelinci).
+                                </p>
+                            </div>
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-850">
+                                <div class="text-emerald-400 font-bold text-lg mb-2">3. Uji Kemampuanmu</div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Mainkan <strong>Kuis Pintar</strong> untuk melatih kepekaan mendeteksi suara secara mandiri dan mengumpulkan skor bintang!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 text-center">
+                            <button onclick="switchTab('eksplorasi')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition">
+                                Klik untuk Mulai Eksplorasi Suara &rarr;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: EKSPLORASI (Dengan Cermin Wicara & Animasi Getar Hewan) -->
+                <div id="tab-eksplorasi" class="hidden h-full flex flex-col justify-between space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Panel: Control Variables & Animals -->
+                        <div class="lg:col-span-5 bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-lg mb-1 text-slate-200">Mainkan Teman Hewan Gamelan</h3>
+                                <p class="text-xs text-slate-400">Pilih salah satu hewan untuk melihat getaran fisiknya dan cara pengucapannya.</p>
+                            </div>
+
+                            <!-- Selector Grid: Animals as Primary buttons -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <button id="exp-inst-gong" onclick="selectExpInstrument('gong')" class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-slate-100 transition-all">
+                                    <div id="avatar-gong" class="text-4xl mb-2 transition-transform">🐢</div>
+                                    <div id="svg-gong-container" class="h-10 flex items-center justify-center"></div>
+                                    <span class="text-xs font-black mt-1">Penyu / Gong</span>
+                                </button>
+                                <button id="exp-inst-bonang" onclick="selectExpInstrument('bonang')" class="flex flex-col items-center justify-center p-4 rounded-2xl border border-slate-800 bg-slate-950 text-slate-400 transition-all">
+                                    <div id="avatar-bonang" class="text-4xl mb-2 transition-transform">🐦</div>
+                                    <div id="svg-bonang-container" class="h-10 flex items-center justify-center"></div>
+                                    <span class="text-xs font-black mt-1">Burung / Bonang</span>
+                                </button>
+                                <button id="exp-inst-saron" onclick="selectExpInstrument('saron')" class="flex flex-col items-center justify-center p-4 rounded-2xl border border-slate-800 bg-slate-950 text-slate-400 transition-all">
+                                    <div id="avatar-saron" class="text-4xl mb-2 transition-transform">🐇</div>
+                                    <div id="svg-saron-container" class="h-10 flex items-center justify-center"></div>
+                                    <span class="text-xs font-black mt-1">Kelinci / Saron</span>
+                                </button>
+                            </div>
+
+                            <!-- Sliders -->
+                            <div class="space-y-4 bg-slate-950 p-4 rounded-xl border border-slate-850">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="text-slate-300">Frekuensi Tinggi-Rendah (Pitch)</span>
+                                        <span class="text-emerald-400" id="val-freq">120 Hz</span>
+                                    </div>
+                                    <input type="range" id="slide-freq" min="80" max="1000" value="120" oninput="updateSliders()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="text-slate-300">Panjang Getaran (Gema)</span>
+                                        <span class="text-emerald-400" id="val-decay">3.0 Detik</span>
+                                    </div>
+                                    <input type="range" id="slide-decay" min="0.5" max="5.0" step="0.1" value="3.0" oninput="updateSliders()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                                </div>
+                            </div>
+
+                            <button onclick="triggerExplorasiSound()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl text-base transition-all shadow-lg flex items-center justify-center gap-2">
+                                <i data-lucide="play" class="w-5 h-5"></i>
+                                Bunyikan & Getarkan!
+                            </button>
+                        </div>
+
+                        <!-- Right Panel: Oscilloscope & Lipsync Speech Guide (Cermin Wicara) -->
+                        <div class="lg:col-span-7 bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col justify-between space-y-4">
+                            
+                            <!-- Lipsync / Speech Guide (Cermin Wicara) -->
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                                
+                                <!-- Lipsync Visual -->
+                                <div class="md:col-span-5 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+                                    <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest mb-2">Cermin Wicara (Lipsync)</span>
+                                    
+                                    <!-- Lips Shape Container (Sesuai dengan instrumen aktif) -->
+                                    <div id="mouth-visualizer" class="w-24 h-24 flex items-center justify-center bg-slate-900 rounded-full border-2 border-slate-800 mb-2">
+                                        <!-- Lips SVG will be dynamically updated by JS -->
+                                    </div>
+                                    
+                                    <div id="mouth-text" class="text-lg font-black text-white tracking-widest uppercase">G O N G</div>
+                                    <div id="mouth-hint" class="text-[10px] text-slate-400">Bulatkan mulut lebar-lebar</div>
+                                </div>
+
+                                <!-- Oscilloscope Virtual -->
+                                <div class="md:col-span-7 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="text-[10px] font-bold text-blue-400 uppercase tracking-widest">Osiloskop Getaran</span>
+                                        <span class="text-[9px] text-slate-500" id="tactile-alert">Getaran Taktual Terbaca</span>
+                                    </div>
+                                    <div class="relative flex items-center justify-center h-28 bg-slate-900 rounded-lg overflow-hidden border border-slate-850">
+                                        <canvas id="osc-canvas" class="w-full h-full"></canvas>
+                                        <div id="tactile-ring" class="absolute w-20 h-20 rounded-full border-4 border-emerald-500/60 scale-100 opacity-0 pointer-events-none"></div>
+                                    </div>
+                                    <div class="flex justify-between items-center text-[10px] text-slate-400 mt-2">
+                                        <span>Gema: <strong id="lbl-gema-info" class="text-slate-200">Sangat Panjang</strong></span>
+                                        <span>Pitch: <strong id="lbl-pitch-info" class="text-slate-200">Rendah</strong></span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Interactive Speech Trigger -->
+                            <div class="flex items-center justify-between p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl" id="avatar-helper-speech">🐢</span>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">Bina Wicara Mandiri</span>
+                                        <p class="text-xs text-slate-300 leading-tight">Ikuti suara lafal komputer dan cocokkan gerakan bibirmu!</p>
+                                    </div>
+                                </div>
+                                <button onclick="triggerVoiceAsosiasi()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-xl text-xs transition-all flex items-center gap-1.5">
+                                    <i data-lucide="speech" class="w-4 h-4"></i> Lafalkan Kata
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: KOMPARASI SKENARIO -->
+                <div id="tab-pembanding" class="hidden space-y-6">
+                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-lg font-black text-slate-100">Bandingkan Dua Resonansi Getaran</h3>
+                                <p class="text-xs text-slate-400">Bandingkan Skenario A dan Skenario B untuk melatih diskriminasi visual-taktual.</p>
+                            </div>
+                            <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-3 py-1 rounded-full font-bold">Sensasi Fisik Komparatif</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            
+                            <!-- Scenario A -->
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-850 flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                                        <span class="text-xs font-black text-indigo-400">SKENARIO GETARAN A</span>
+                                        <span class="text-[10px] text-slate-500">Lambat & Tenang</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Hewan & Alat</label>
+                                            <select id="comp-inst-a" class="w-full bg-slate-900 text-xs rounded-lg p-2.5 border border-slate-800 focus:outline-none text-slate-200">
+                                                <option value="gong">🐢 Penyu - Gong</option>
+                                                <option value="bonang">🐦 Burung - Bonang</option>
+                                                <option value="saron">🐇 Kelinci - Saron</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Lama Resonansi</label>
+                                            <select id="comp-decay-a" class="w-full bg-slate-900 text-xs rounded-lg p-2.5 border border-slate-800 focus:outline-none text-slate-200">
+                                                <option value="4.5">Sangat Lama (4.5s)</option>
+                                                <option value="2.5" selected>Sedang (2.5s)</option>
+                                                <option value="1.0">Cepat (1.0s)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="playScenario('A')" class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="play" class="w-4 h-4"></i> Getarkan Skenario A
+                                </button>
+                            </div>
+
+                            <!-- Scenario B -->
+                            <div class="bg-slate-950 p-5 rounded-xl border border-slate-850 flex flex-col justify-between">
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                                        <span class="text-xs font-black text-amber-400">SKENARIO GETARAN B</span>
+                                        <span class="text-[10px] text-slate-500">Cepat & Menghentak</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Hewan & Alat</label>
+                                            <select id="comp-inst-b" class="w-full bg-slate-900 text-xs rounded-lg p-2.5 border border-slate-800 focus:outline-none text-slate-200">
+                                                <option value="gong">🐢 Penyu - Gong</option>
+                                                <option value="bonang">🐦 Burung - Bonang</option>
+                                                <option value="saron" selected>🐇 Kelinci - Saron</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="text-[9px] text-slate-400 font-bold uppercase block mb-1">Lama Resonansi</label>
+                                            <select id="comp-decay-b" class="w-full bg-slate-900 text-xs rounded-lg p-2.5 border border-slate-800 focus:outline-none text-slate-200">
+                                                <option value="4.0">Sangat Lama (4s)</option>
+                                                <option value="2.0">Sedang (2s)</option>
+                                                <option value="0.5" selected>Sangat Cepat (0.5s)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="playScenario('B')" class="mt-6 w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i data-lucide="play" class="w-4 h-4 text-slate-950"></i> Getarkan Skenario B
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- Comparison Canvas -->
+                        <div class="mt-6 bg-slate-950 rounded-xl p-4 border border-slate-850">
+                            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-2">Simulasi Overlap Sinyal Getaran (Skenario A = Indigo | Skenario B = Kuning Emas)</span>
+                            <div class="h-28 flex items-center justify-center relative overflow-hidden">
+                                <canvas id="comp-canvas" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB: UJI PROSEDURAL -->
+                <div id="tab-uji" class="hidden h-full flex flex-col justify-between space-y-6">
+                    <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800">
+                        
+                        <!-- Step Progress bar -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 px-3 py-1 rounded-full font-bold uppercase tracking-wider">Tes Pengamatan Mandiri</span>
+                                <span class="text-sm font-bold text-slate-200" id="txt-step-indicator">Soal 1 dari 3</span>
+                            </div>
+                            <div class="text-xs text-slate-400">Total Bintang: <strong class="text-amber-400 font-mono text-sm" id="score-display-uji">0 ⭐</strong></div>
+                        </div>
+
+                        <!-- Main Step Workspace -->
+                        <div id="uji-step-content" class="space-y-4 min-h-[200px]">
+                            <!-- Content injected via JS -->
+                        </div>
+
+                        <!-- Navigation inside Steps -->
+                        <div class="mt-6 pt-4 border-t border-slate-800 flex justify-between items-center">
+                            <button id="btn-prev-step" onclick="navigateStep(-1)" disabled class="text-xs font-bold text-slate-400 bg-slate-950 py-2.5 px-4 rounded-xl border border-slate-800 hover:text-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                                &larr; Kembali
+                            </button>
+                            
+                            <!-- Feedback Box (Cybernetic) -->
+                            <div id="uji-feedback-box" class="hidden flex items-center gap-2 text-xs font-bold py-2.5 px-4 rounded-xl">
+                                <!-- Dynamic feedback text -->
+                            </div>
+
+                            <button id="btn-next-step" onclick="navigateStep(1)" class="text-xs font-bold text-white bg-emerald-500 py-2.5 px-5 rounded-xl hover:bg-emerald-600 transition flex items-center gap-1.5">
+                                Langkah Berikutnya &rarr;
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT, AUDIO ENGINE & SPEECH SYNTHESIS -->
+    <script>
+        // --- DATA VEKTOR SVG GAMELAN & CARA BICARA ---
+        const SVGS = {
+            gong: `<svg viewBox="0 0 100 100" class="w-10 h-10" fill="none"><path d="M20 20 L20 80 M80 20 L80 80 M10 20 L90 20" stroke="#B8860B" stroke-width="4"/><circle cx="50" cy="55" r="23" fill="#DAA520" stroke="#8B6508" stroke-width="2"/><circle cx="50" cy="55" r="6" fill="#FFD700"/></svg>`,
+            saron: `<svg viewBox="0 0 100 100" class="w-10 h-10" fill="none"><rect x="15" y="45" width="70" height="15" fill="#8B4513" rx="2"/><rect x="25" y="38" width="8" height="28" fill="#DAA520" rx="1"/><rect x="38" y="38" width="8" height="28" fill="#DAA520" rx="1"/><rect x="51" y="38" width="8" height="28" fill="#DAA520" rx="1"/><rect x="64" y="38" width="8" height="28" fill="#DAA520" rx="1"/></svg>`,
+            bonang: `<svg viewBox="0 0 100 100" class="w-10 h-10" fill="none"><rect x="10" y="50" width="80" height="10" fill="#8B4513"/><path d="M 25 50 Q 32 30 40 50 Z" fill="#DAA520"/><circle cx="32.5" cy="38" r="3" fill="#FFD700"/><path d="M 60 50 Q 67 30 75 50 Z" fill="#DAA520"/><circle cx="67.5" cy="38" r="3" fill="#FFD700"/></svg>`,
+            
+            // Lips Guides (Cermin Wicara)
+            lipsGong: `<svg viewBox="0 0 100 100" class="w-20 h-20" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gigi/Rongga dalam -->
+                <circle cx="50" cy="50" r="22" fill="#450a0a" />
+                <path d="M 33 40 Q 50 35 67 40" stroke="white" stroke-width="3" fill="none" />
+                <!-- Bibir membulat sempurna (O) -->
+                <circle cx="50" cy="50" r="25" stroke="#f43f5e" stroke-width="8" fill="none" />
+            </svg>`,
+            lipsBonang: `<svg viewBox="0 0 100 100" class="w-20 h-20" xmlns="http://www.w3.org/2000/svg">
+                <!-- Gigi/Rongga dalam sedang -->
+                <ellipse cx="50" cy="50" rx="22" ry="14" fill="#450a0a" />
+                <path d="M 34 44 Q 50 40 66 44" stroke="white" stroke-width="3" fill="none" />
+                <!-- Bibir oval mendatar (O-A) -->
+                <ellipse cx="50" cy="50" rx="26" ry="18" stroke="#f43f5e" stroke-width="8" fill="none" />
+            </svg>`,
+            lipsSaron: `<svg viewBox="0 0 100 100" class="w-20 h-20" xmlns="http://www.w3.org/2000/svg">
+                <!-- Mulut tersenyum lebar kelihatan gigi (A-I) -->
+                <path d="M 25 50 Q 50 32 75 50 Q 50 68 25 50" fill="#450a0a" />
+                <!-- Gigi Atas dan Bawah -->
+                <path d="M 32 46 Q 50 43 68 46" stroke="white" stroke-width="4" fill="none" />
+                <path d="M 34 54 Q 50 57 66 54" stroke="white" stroke-width="3" fill="none" />
+                <!-- Bibir tipis melebar -->
+                <path d="M 22 50 Q 50 26 78 50 Q 50 74 22 50" stroke="#f43f5e" stroke-width="7" fill="none" />
+            </svg>`
+        };
+
+        const ANIMALS = {
+            'gong': { id: 'gong', name: 'Penyu', avatar: '🐢', word: 'G O N G', hint: 'Gong: Bulatkan mulut seperti lingkaran', lips: SVGS.lipsGong, soundPreset: { f: 120, d: 3.5, t: 60 } },
+            'bonang': { id: 'bonang', name: 'Burung', avatar: '🐦', word: 'B O N A N G', hint: 'Bonang: Bentuk mulut oval memanjang', lips: SVGS.lipsBonang, soundPreset: { f: 400, d: 2.0, t: 90 } },
+            'saron': { id: 'saron', name: 'Kelinci', avatar: '🐇', word: 'S A R O N', hint: 'Saron: Lebarkan mulut seperti tersenyum', lips: SVGS.lipsSaron, soundPreset: { f: 800, d: 0.8, t: 120 } }
+        };
+
+        // --- STATE ---
+        let currentTab = 'beranda';
+        let audioContext = null;
+        let selectedExpInst = 'gong';
+        let currentUjiStep = 1;
+        let totalUjiSteps = 3;
+        let ujiScore = 0;
+        let activeUjiChoice = null;
+
+        // Variables for Animation Osc
+        let animationFrameId = null;
+        let visualFrequency = 120;
+        let visualDecay = 3.0;
+        let lastTriggerTime = 0;
+
+        // --- NAVIGATION TABS ---
+        function switchTab(tabId) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            // Hide old Tab
+            document.getElementById(`tab-${currentTab}`).classList.add('hidden');
+            document.getElementById(`tab-btn-${currentTab}`).className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-slate-400 hover:bg-slate-800 hover:text-slate-100 transition-all";
+            
+            // Show new Tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white shadow-lg shadow-emerald-500/10";
+            }
+            
+            currentTab = tabId;
+            
+            const titleMap = {
+                'beranda': 'Laman Muka (Dashboard)',
+                'panduan': 'Cara Bermain & Belajar',
+                'eksplorasi': 'Eksplorasi Getaran & Bicara',
+                'pembanding': 'Bandingkan Getaran',
+                'uji': 'Kuis Pintar PKPBI'
+            };
+            document.getElementById('current-stage-title').innerText = titleMap[tabId];
+
+            if (tabId === 'eksplorasi') {
+                initCanvas();
+                selectExpInstrument(selectedExpInst);
+            } else if (tabId === 'pembanding') {
+                initCompCanvas();
+            } else if (tabId === 'uji') {
+                loadUjiStep(currentUjiStep);
+            }
+        }
+
+        function activateAudioAndGo(tabId) {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    document.getElementById('audio-status').innerText = 'ON';
+                    document.getElementById('audio-status').className = 'text-emerald-400';
+                }
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+            } catch (e) {
+                console.error("Audio Context Init Gagal", e);
+            }
+            switchTab(tabId);
+        }
+
+        // --- AUDIO ENGINE ---
+        function playSynthesizedTone(frequency, duration, type) {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                document.getElementById('audio-status').innerText = 'ON';
+                document.getElementById('audio-status').className = 'text-emerald-400';
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            const osc = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+
+            osc.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            const now = audioContext.currentTime;
+
+            if (type === 'gong') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(frequency, now);
+                filter.type = 'lowpass';
+                filter.frequency.value = frequency * 1.5;
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.8, now + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            } else if (type === 'saron') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(frequency, now);
+                filter.type = 'bandpass';
+                filter.frequency.value = frequency * 1.2;
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.5, now + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            } else if (type === 'bonang') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(frequency, now);
+                filter.type = 'lowpass';
+                filter.frequency.value = frequency * 2;
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.6, now + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            }
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        // --- TEXT TO SPEECH ---
+        function speakText(text, callback = null) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.85; // Diperlambat khusus untuk pembinaan wicara tunarungu
+                if (callback) {
+                    utterance.onend = callback;
+                    utterance.onerror = callback;
+                }
+                window.speechSynthesis.speak(utterance);
+            } else if (callback) {
+                callback();
+            }
+        }
+
+        // --- EXPLORASI WORKSPACE ---
+        function selectExpInstrument(inst) {
+            selectedExpInst = inst;
+            const data = ANIMALS[inst];
+
+            // Set preset values to sliders
+            document.getElementById('slide-freq').value = data.soundPreset.f;
+            document.getElementById('slide-decay').value = data.soundPreset.d;
+
+            // Highlight buttons
+            ['gong', 'bonang', 'saron'].forEach(item => {
+                const btn = document.getElementById(`exp-inst-${item}`);
+                if (item === inst) {
+                    btn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 text-slate-100 transition-all transform scale-105";
+                } else {
+                    btn.className = "flex flex-col items-center justify-center p-4 rounded-2xl border border-slate-800 bg-slate-950 text-slate-400 transition-all";
+                }
+            });
+
+            // Update Lipsync Guide
+            document.getElementById('mouth-visualizer').innerHTML = data.lips;
+            document.getElementById('mouth-text').innerText = data.word;
+            document.getElementById('mouth-hint').innerText = data.hint;
+            document.getElementById('avatar-helper-speech').innerText = data.avatar;
+
+            updateSliders();
+        }
+
+        function updateSliders() {
+            const freq = document.getElementById('slide-freq').value;
+            const decay = document.getElementById('slide-decay').value;
+
+            document.getElementById('val-freq').innerText = `${freq} Hz`;
+            document.getElementById('val-decay').innerText = `${decay} Detik`;
+
+            // Hitung status visual akustik (Cybernetic)
+            let pitchName = "Sedang";
+            if (freq < 250) pitchName = "Rendah (Bass)";
+            else if (freq > 600) pitchName = "Tinggi (Melengking)";
+
+            let decayName = "Sedang";
+            if (decay < 1.2) decayName = "Sangat Singkat";
+            else if (decay > 3.5) decayName = "Sangat Panjang (Resonansi)";
+
+            document.getElementById('lbl-pitch-info').innerText = pitchName;
+            document.getElementById('lbl-gema-info').innerText = decayName;
+
+            visualFrequency = parseFloat(freq);
+            visualDecay = parseFloat(decay);
+        }
+
+        function triggerExplorasiSound() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                document.getElementById('audio-status').innerText = 'ON';
+            }
+            playSynthesizedTone(visualFrequency, visualDecay, selectedExpInst);
+            lastTriggerTime = Date.now();
+            triggerVisualTactileShake();
+        }
+
+        function triggerVisualTactileShake() {
+            // Apply shake to active animal avatar
+            const avatar = document.getElementById(`avatar-${selectedExpInst}`);
+            const shakeClass = selectedExpInst === 'gong' ? 'animate-tactile-shake-slow' : 'animate-tactile-shake';
+            
+            avatar.classList.add(shakeClass);
+            
+            // Getar Gelombang Ping
+            const ring = document.getElementById('tactile-ring');
+            ring.style.opacity = '1';
+            ring.style.transform = 'scale(2.0)';
+            ring.style.transition = 'transform 1s ease-out, opacity 1s ease-out';
+
+            setTimeout(() => {
+                avatar.classList.remove(shakeClass);
+                ring.style.transition = 'none';
+                ring.style.transform = 'scale(1)';
+                ring.style.opacity = '0';
+            }, visualDecay * 1000);
+        }
+
+        function triggerVoiceAsosiasi() {
+            const data = ANIMALS[selectedExpInst];
+            const wordToSay = data.word.replace(/\s/g, ''); // Gong, Bonang, Saron
+            speakText(`Mari tirukan bibir di layar, katakan: ${wordToSay}.`);
+        }
+
+        // --- OSILOSKOP DRAWING ---
+        function initCanvas() {
+            const canvas = document.getElementById('osc-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 112;
+
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            function draw() {
+                animationFrameId = requestAnimationFrame(draw);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.2)'; 
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.beginPath();
+                ctx.lineWidth = 3;
+
+                if (visualFrequency < 250) {
+                    ctx.strokeStyle = '#10b981'; // Green
+                } else if (visualFrequency > 600) {
+                    ctx.strokeStyle = '#f59e0b'; // Amber
+                } else {
+                    ctx.strokeStyle = '#3b82f6'; // Blue
+                }
+
+                const elapsed = (Date.now() - lastTriggerTime) / 1000;
+                const amplitudeFactor = Math.max(0, 1 - (elapsed / visualDecay));
+
+                for (let x = 0; x < canvas.width; x++) {
+                    const progress = x / canvas.width;
+                    const y = (canvas.height / 2) + Math.sin(x * (visualFrequency / 120) * 0.15 + (Date.now() * 0.01)) * 32 * amplitudeFactor * Math.sin(progress * Math.PI);
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            }
+            draw();
+        }
+
+        // --- COMP-CANVAS DRAWING ---
+        let compAnimationFrameId = null;
+        let activeCompA = null;
+        let activeCompB = null;
+
+        function initCompCanvas() {
+            const canvas = document.getElementById('comp-canvas');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 112;
+            const ctx = canvas.getContext('2d');
+
+            if (compAnimationFrameId) cancelAnimationFrame(compAnimationFrameId);
+
+            function drawComp() {
+                compAnimationFrameId = requestAnimationFrame(drawComp);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw center line
+                ctx.beginPath();
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1;
+                ctx.moveTo(0, canvas.height / 2);
+                ctx.lineTo(canvas.width, canvas.height / 2);
+                ctx.stroke();
+
+                if (activeCompA) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#6366f1'; // Indigo
+                    ctx.lineWidth = 3;
+                    const elapsed = (Date.now() - activeCompA.time) / 1000;
+                    const amp = Math.max(0, 1 - (elapsed / activeCompA.decay)) * 32;
+                    for (let x = 0; x < canvas.width; x++) {
+                        const y = (canvas.height / 2) + Math.sin(x * (activeCompA.freq / 120) * 0.1 + (Date.now() * 0.008)) * amp;
+                        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+
+                if (activeCompB) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#f59e0b'; // Gold
+                    ctx.lineWidth = 3;
+                    const elapsed = (Date.now() - activeCompB.time) / 1000;
+                    const amp = Math.max(0, 1 - (elapsed / activeCompB.decay)) * 32;
+                    for (let x = 0; x < canvas.width; x++) {
+                        const y = (canvas.height / 2) + Math.sin(x * (activeCompB.freq / 120) * 0.1 + (Date.now() * 0.012)) * amp;
+                        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                }
+            }
+            drawComp();
+        }
+
+        function playScenario(scen) {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                document.getElementById('audio-status').innerText = 'ON';
+            }
+
+            if (scen === 'A') {
+                const inst = document.getElementById('comp-inst-a').value;
+                const decay = parseFloat(document.getElementById('comp-decay-a').value);
+                const freqMap = { 'gong': 120, 'bonang': 400, 'saron': 800 };
+                const freq = freqMap[inst];
+
+                playSynthesizedTone(freq, decay, inst);
+                activeCompA = { freq, decay, time: Date.now() };
+            } else {
+                const inst = document.getElementById('comp-inst-b').value;
+                const decay = parseFloat(document.getElementById('comp-decay-b').value);
+                const freqMap = { 'gong': 120, 'bonang': 400, 'saron': 800 };
+                const freq = freqMap[inst];
+
+                playSynthesizedTone(freq, decay, inst);
+                activeCompB = { freq, decay, time: Date.now() };
+            }
+        }
+
+        // --- KUIS PINTAR / STEPS ---
+        function loadUjiStep(step) {
+            const stepContent = document.getElementById('uji-step-content');
+            document.getElementById('txt-step-indicator').innerText = `Soal ${step} dari ${totalUjiSteps}`;
+            
+            const feedbackBox = document.getElementById('uji-feedback-box');
+            feedbackBox.classList.add('hidden');
+            activeUjiChoice = null;
+
+            document.getElementById('btn-prev-step').disabled = (step === 1);
+            const nextBtn = document.getElementById('btn-next-step');
+            if (step === totalUjiSteps) {
+                nextBtn.innerHTML = `Selesai &rarr;`;
+            } else {
+                nextBtn.innerHTML = `Langkah Berikutnya &rarr;`;
+            }
+            lucide.createIcons();
+
+            let html = '';
+
+            if (step === 1) {
+                html = `
+                <div class="space-y-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850">
+                        <h4 class="font-bold text-sm text-slate-200">1. Tebak Siapa Pemilik Getaran Lambat & Berat</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Bunyikan suara rahasia di bawah, rasakan getaran fisiknya. Siapa hewan yang memiliki getaran lambat, berat, dan gema paling lama ini?
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <button onclick="playSynthesizedTone(120, 4.0, 'gong')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i> Bunyikan Suara Rahasia 1
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <button onclick="selectUjiChoice('A')" id="btn-choice-A" class="bg-slate-950 border-2 border-slate-800 hover:border-emerald-500 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-3xl">🐇</span>
+                            <span class="text-xs font-black mt-2 text-slate-200">Kelinci (Saron)</span>
+                        </button>
+                        <button onclick="selectUjiChoice('B')" id="btn-choice-B" class="bg-slate-950 border-2 border-slate-800 hover:border-emerald-500 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-3xl">🐢</span>
+                            <span class="text-xs font-black mt-2 text-slate-200">Penyu (Gong)</span>
+                        </button>
+                        <button onclick="selectUjiChoice('C')" id="btn-choice-C" class="bg-slate-950 border-2 border-slate-800 hover:border-emerald-500 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-3xl">🐦</span>
+                            <span class="text-xs font-black mt-2 text-slate-200">Burung (Bonang)</span>
+                        </button>
+                    </div>
+                </div>`;
+            } else if (step === 2) {
+                html = `
+                <div class="space-y-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850">
+                        <h4 class="font-bold text-sm text-slate-200">2. Tebak Bibir Siapa Ini?</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Ketika kita mengatakan kata <strong>"G O N G"</strong>, bagaimana bentuk bibir kita yang benar agar teman tunarungu kita bisa membaca ucapan kita secara visual?
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <button onclick="selectUjiChoice('A')" id="btn-choice-A" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <div class="h-16 flex items-center justify-center">${SVGS.lipsGong}</div>
+                            <span class="text-xs font-bold mt-2 text-slate-300">A. Bulat Sempurna (O)</span>
+                        </button>
+                        <button onclick="selectUjiChoice('B')" id="btn-choice-B" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <div class="h-16 flex items-center justify-center">${SVGS.lipsSaron}</div>
+                            <span class="text-xs font-bold mt-2 text-slate-300">B. Tersenyum Lebar</span>
+                        </button>
+                        <button onclick="selectUjiChoice('C')" id="btn-choice-C" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <div class="h-16 flex items-center justify-center">${SVGS.lipsBonang}</div>
+                            <span class="text-xs font-bold mt-2 text-slate-300">C. Oval Mendatar</span>
+                        </button>
+                    </div>
+                </div>`;
+            } else if (step === 3) {
+                html = `
+                <div class="space-y-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-850">
+                        <h4 class="font-bold text-sm text-slate-200">3. Menangkap Getaran Tercepat & Tertinggi</h4>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Kelinci (Saron) memiliki suara yang sangat tinggi (800 Hz) dan cepat hilang. Bunyikan suara di bawah ini dan pilihlah deskripsi gambar gelombang yang benar.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <button onclick="playSynthesizedTone(800, 0.8, 'saron')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-6 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i> Bunyikan Suara Rahasia 3
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <button onclick="selectUjiChoice('A')" id="btn-choice-A" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-xs font-bold text-slate-200 block mb-1">Garis Lurus</span>
+                            <span class="text-[10px] text-slate-400">Tidak ada getaran sama sekali.</span>
+                        </button>
+                        <button onclick="selectUjiChoice('B')" id="btn-choice-B" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-xs font-bold text-slate-200 block mb-1">Gelombang Rapat</span>
+                            <span class="text-[10px] text-slate-400">Gelombang sangat rapat berhimpit cepat hilang.</span>
+                        </button>
+                        <button onclick="selectUjiChoice('C')" id="btn-choice-C" class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center transition-all flex flex-col items-center">
+                            <span class="text-xs font-bold text-slate-200 block mb-1">Gelombang Lebar</span>
+                            <span class="text-[10px] text-slate-400">Gelombang berjarak lebar-lebar dan memudar lama.</span>
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            stepContent.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function selectUjiChoice(choice) {
+            activeUjiChoice = choice;
+            ['A', 'B', 'C'].forEach(item => {
+                const btn = document.getElementById(`btn-choice-${item}`);
+                if (item === choice) {
+                    btn.className = "bg-emerald-500/10 border-2 border-emerald-500 p-4 rounded-xl text-center transition-all transform scale-[1.03]";
+                } else {
+                    btn.className = "bg-slate-950 border border-slate-800 p-4 rounded-xl text-center transition-all opacity-40";
+                }
+            });
+            
+            const feedbackBox = document.getElementById('uji-feedback-box');
+            feedbackBox.classList.remove('hidden');
+            
+            let isCorrect = false;
+            if (currentUjiStep === 1 && choice === 'B') isCorrect = true;
+            if (currentUjiStep === 2 && choice === 'A') isCorrect = true;
+            if (currentUjiStep === 3 && choice === 'B') isCorrect = true;
+
+            if (isCorrect) {
+                feedbackBox.className = "flex items-center gap-2 text-xs font-bold py-2.5 px-4 rounded-xl bg-green-500/10 text-green-400 border border-green-500/20";
+                feedbackBox.innerHTML = `<i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400 animate-bounce"></i> Hebat! Jawabanmu sangat tepat!`;
+                speakText("Hebat, jawabanmu sangat tepat!");
+            } else {
+                feedbackBox.className = "flex items-center gap-2 text-xs font-bold py-2.5 px-4 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                feedbackBox.innerHTML = `<i data-lucide="help-circle" class="w-4 h-4"></i> Ayo coba lagi, perhatikan getarannya.`;
+                speakText("Kurang tepat. Coba perhatikan lagi.");
+            }
+            lucide.createIcons();
+        }
+
+        function navigateStep(direction) {
+            let stepCorrectChoice = (currentUjiStep === 1 && activeUjiChoice === 'B') || 
+                                    (currentUjiStep === 2 && activeUjiChoice === 'A') ||
+                                    (currentUjiStep === 3 && activeUjiChoice === 'B');
+            
+            if (stepCorrectChoice && direction === 1) {
+                ujiScore += 1;
+                document.getElementById('score-display-uji').innerText = `${ujiScore} ⭐`;
+            }
+
+            const nextStep = currentUjiStep + direction;
+            if (nextStep >= 1 && nextStep <= totalUjiSteps) {
+                currentUjiStep = nextStep;
+                loadUjiStep(currentUjiStep);
+            } else if (nextStep > totalUjiSteps) {
+                speakText(`Asesmen Selesai! Kamu mendapat ${ujiScore} bintang.`);
+                alert(`Selamat! Kamu telah menyelesaikan kuis pintar dengan hasil: ${ujiScore} Bintang! ⭐`);
+                currentUjiStep = 1;
+                ujiScore = 0;
+                document.getElementById('score-display-uji').innerText = "0 ⭐";
+                switchTab('beranda');
+            }
+        }
+
+        window.onload = function() {
+            document.getElementById('svg-gong-container').innerHTML = SVGS.gong;
+            document.getElementById('svg-saron-container').innerHTML = SVGS.saron;
+            document.getElementById('svg-bonang-container').innerHTML = SVGS.bonang;
+        };
+    </script>
+</body>
+</html>
